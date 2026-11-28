@@ -1,5 +1,6 @@
 <resources>
     <string name="app_name">Nero</string>
     <string name="accessibility_label">Nero – controle do celular</string>
+    <string name="notification_listener_label">Nero – ler notificações</string>
     <string name="accessibility_desc">Permite que o Nero leia a tela e toque em botões para executar os comandos de voz que você pedir. Ações sensíveis (enviar mensagens, ligar, comprar) sempre pedem sua confirmação.</string>
 </resources>

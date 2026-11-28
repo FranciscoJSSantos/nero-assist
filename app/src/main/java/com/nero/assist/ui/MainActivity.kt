@@ -59,6 +59,7 @@ import com.nero.assist.data.Provider
 import com.nero.assist.llm.ChatMsg
 import com.nero.assist.llm.LlmClient
 import com.nero.assist.service.AccessibilityGuard
+import com.nero.assist.service.NeroNotificationListener
 import com.nero.assist.service.NeroAccessibilityService
 import com.nero.assist.service.WakeWordService
 import com.nero.assist.voice.VoskEngine
@@ -466,6 +467,9 @@ class MainActivity : ComponentActivity() {
             },
             Step(Icons.Filled.TouchApp, "Acessibilidade", "Para tocar em botões (play, enviar)", NeroAccessibilityService.isOn) {
                 open(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            },
+            Step(Icons.Filled.Notifications, "Ler notificações", "Para ler e responder notificações por voz", NeroNotificationListener.isEnabled(this)) {
+                open(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
             },
             Step(Icons.Filled.PowerSettingsNew, "Assistente padrão", "Segurar o power chama o Nero", isDefaultAssistant()) {
                 open(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)).onFailure { open(Intent(Settings.ACTION_VOICE_INPUT_SETTINGS)) }

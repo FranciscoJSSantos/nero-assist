@@ -20,6 +20,7 @@ object AccessibilityGuard {
 
     /** Religa o serviço de acessibilidade do Nero, preservando os de outros apps. Retorna true se ficou ativo. */
     fun ensureEnabled(ctx: Context): Boolean {
+        ensureNotificationAccess(ctx)
         val me = ComponentName(ctx, NeroAccessibilityService::class.java).flattenToString()
         val cr = ctx.contentResolver
         val current = Settings.Secure.getString(cr, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES).orEmpty()
@@ -37,5 +38,22 @@ object AccessibilityGuard {
             Log.w("Nero", "não consegui religar acessibilidade", e)
             false
         }
+    }
+
+    /**
+     * Religa o acesso a notificações SÓ se o usuário já o concedeu antes (o OEM pode revogar em updates).
+     * Nunca concede por conta própria.
+     */
+    private fun ensureNotificationAccess(ctx: Context) {
+        if (!NeroNotificationListener.everEnabled(ctx) || !canSelfEnable(ctx)) return
+        if (NeroNotificationListener.isEnabled(ctx)) return
+        runCatching {
+            val key = "enabled_notification_listeners"
+            val cr = ctx.contentResolver
+            val list = Settings.Secure.getString(cr, key).orEmpty().split(':').filter { it.isNotBlank() }
+            val me = NeroNotificationListener.component(ctx).flattenToString()
+            Settings.Secure.putString(cr, key, (list + me).joinToString(":"))
+            Log.i("Nero", "acesso a notificações religado")
+        }.onFailure { Log.w("Nero", "não consegui religar notificações", it) }
     }
 }

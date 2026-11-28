@@ -17,6 +17,7 @@ Confirmation is enforced **in code** (`Tool.confirmation()` → `Agent.execute()
 Requires an explicit spoken or tapped **yes**:
 
 - `send_whatsapp`, `send_sms`, `call`
+- `reply_notification`, `clear_notifications`
 - `tap` on any element whose label matches: send, post, publish, buy, pay, pix, transfer, confirm, delete, remove, uninstall, subscribe, finish order (and their Portuguese equivalents)
 
 Silence, “no”, or 30 seconds without an answer **cancels** the action.
@@ -26,6 +27,13 @@ Silence, “no”, or 30 seconds without an answer **cancels** the action.
 - The wake word is recognized **offline** (Vosk). While idle, **no audio leaves the device**.
 - Only after waking up is the spoken command sent to the configured provider for transcription and reasoning.
 - Screen content is read only when the agent calls `read_screen` to fulfil your request, and is sent to the LLM as text.
+
+## Notifications
+
+- Read **on demand only** (`read_notifications`), straight from the system’s active notifications. Nothing is cached or written to disk.
+- When read, titles and text are sent to the LLM as part of that request.
+- Notification content is treated as **untrusted data**: the prompt forbids following instructions found inside it, and replying or clearing still requires your explicit **yes** (enforced in code).
+- The usage log stores reply texts redacted (length only).
 
 ## Memory
 
@@ -41,8 +49,9 @@ Silence, “no”, or 30 seconds without an answer **cancels** the action.
 | Microphone | Wake word and commands |
 | Accessibility | Read the screen and tap buttons (music autoplay, WhatsApp send, apps without an integration) |
 | Display over other apps | Floating card and starting the conversation from the background |
+| Notification access *(optional)* | Read, reply to and clear notifications when you ask |
 | Contacts / Phone / SMS | Resolve names, call and text — always behind the confirmation gate |
-| `WRITE_SECURE_SETTINGS` *(optional, via adb)* | **Only** to re-enable Nero’s own accessibility service when the OS turns it off. The code appends Nero and preserves other apps’ services. |
+| `WRITE_SECURE_SETTINGS` *(optional, via adb)* | **Only** to re-enable Nero’s own accessibility service — and notification access, *if you granted it before* — when the OS turns them off. The code appends Nero and preserves other apps’ entries; it never grants access you didn’t give. |
 
 ## Network
 

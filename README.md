@@ -33,7 +33,8 @@ Built because the stock assistant didn’t work on my phone. Nero is small, hack
 |---|---|
 | 🎙️ **Offline wake word** | “Nero” / “Ok Nero” detected on-device (Vosk) with echo cancellation, so it works with music playing. No audio leaves the phone while idle. |
 | 🧠 **Pluggable brain** | Gemini, Claude, or any OpenAI-compatible endpoint (Hermes Agent, OpenRouter, Ollama). |
-| 🛠️ **24 tools** | Apps, music with real autoplay, media/volume, calls, SMS, WhatsApp, alarms, timers, calendar, navigation, web search, flashlight, and generic screen control (read / tap / type / scroll). |
+| 🛠️ **27 tools** | Apps, music with real autoplay, media/volume, calls, SMS, WhatsApp, alarms, timers, calendar, navigation, web search, flashlight, and generic screen control (read / tap / type / scroll). |
+| 🔔 **Notifications** | “Read my notifications” gives a short summary grouped by app; reply to a message straight from its notification or clear them — both behind the confirmation gate. Nothing is stored. |
 | ✅ **Confirmation gate** | Messages, calls and taps on “send / buy / pay / delete”-like buttons require a spoken or tapped **yes**. Enforced in code, not in the prompt. |
 | 💾 **Long-term memory** | Remembers aliases (“mom” → a contact), preferences and routines. Learns from usage patterns and **asks before saving** anything. Fully viewable and deletable in the app. |
 | 🌎 **Bilingual speech** | Optional Gemini transcription for mixed Portuguese + English (“play *Humble* by Kendrick Lamar”). |
@@ -98,11 +99,12 @@ Then open the app and walk through the checklist:
 1. Grant permissions (microphone, contacts, phone, SMS, notifications)
 2. Allow **display over other apps**
 3. Enable the **accessibility service** “Nero – controle do celular”
-4. Set Nero as the **default digital assistant** (*Settings › Apps › Default apps › Digital assistant*)
-5. Disable **battery optimization**
-6. Download the **offline voice model** (~32 MB)
-7. Pick a **brain**, paste your key, tap *Salvar*
-8. Turn on **“Ativar dizendo nero”**
+4. Allow **notification access** (optional — for reading and replying to notifications)
+5. Set Nero as the **default digital assistant** (*Settings › Apps › Default apps › Digital assistant*)
+6. Disable **battery optimization**
+7. Download the **offline voice model** (~32 MB)
+8. Pick a **brain**, paste your key, tap *Salvar*
+9. Turn on **“Ativar dizendo nero”**
 
 <details>
 <summary><b>Xiaomi / POCO / Redmi (HyperOS / MIUI) notes</b></summary>
@@ -113,7 +115,7 @@ Then open the app and walk through the checklist:
   ```bash
   adb shell pm grant com.nero.assist android.permission.WRITE_SECURE_SETTINGS
   ```
-- If accessibility shows “Restricted setting”: App info → ⋮ → **Allow restricted settings**.
+- If accessibility or notification access shows “Restricted setting”: App info → ⋮ → **Allow restricted settings**.
 </details>
 
 ## LLM providers
@@ -140,7 +142,7 @@ Then open the app and walk through the checklist:
 
 ## Roadmap
 
-- [ ] Read and reply to notifications
+- [x] Read and reply to notifications
 - [ ] Streaming responses + neural TTS
 - [ ] Screenshot-based vision fallback for complex screens
 - [ ] Trainable wake word (openWakeWord) and in-app sensitivity slider

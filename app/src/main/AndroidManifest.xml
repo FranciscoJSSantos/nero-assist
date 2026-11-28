@@ -93,6 +93,17 @@
                 android:resource="@xml/accessibility_config" />
         </service>
 
+        <!-- Lê/responde/limpa notificações sob comando de voz (nada é salvo em disco) -->
+        <service
+            android:name=".service.NeroNotificationListener"
+            android:exported="true"
+            android:label="@string/notification_listener_label"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
         <!-- Permite escolher o Nero como "App assistente digital padrão" -->
         <service
             android:name=".service.NeroVoiceInteractionService"

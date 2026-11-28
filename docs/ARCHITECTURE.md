@@ -67,6 +67,7 @@ sequenceDiagram
 - `WakeWordService`: foreground service (`microphone` type) with a silent, non-repeating notification.
 - `NeroVoiceInteractionService` + session: makes Nero selectable as the default digital assistant.
 - `NeroAccessibilityService`: screen tree dump with stable ids, clicks (with gesture fallback), text input, scrolling, global actions.
+- `NeroNotificationListener`: on-demand snapshot of active notifications (MessagingStyle-aware), replies through the notification’s `RemoteInput`, dismisses by key. Short ids (`[1]`, `[2]`…) stay stable between a read and a reply.
 - `AccessibilityGuard`: re-enables the accessibility service when OEMs (HyperOS) turn it off after updates.
 
 ### UI — `ui/`
