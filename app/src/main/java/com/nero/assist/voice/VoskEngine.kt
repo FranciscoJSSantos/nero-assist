@@ -148,44 +148,82 @@ class VoskEngine(private val context: Context) {
 
         // Captura própria (em vez do SpeechService do Vosk) para ligar cancelamento de eco e supressão de ruído:
         // assim o som que o próprio celular toca (música) atrapalha bem menos.
-        val minBuf = android.media.AudioRecord.getMinBufferSize(
-            16000, android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT,
-        )
-        @android.annotation.SuppressLint("MissingPermission")
-        val ar = android.media.AudioRecord(
-            android.media.MediaRecorder.AudioSource.VOICE_COMMUNICATION, 16000,
-            android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT,
-            maxOf(minBuf, 8192),
-        )
-        if (ar.state != android.media.AudioRecord.STATE_INITIALIZED) {
-            ar.release(); rec.close(); throw IllegalStateException("microfone indisponível")
-        }
-        val effects = buildList {
-            if (android.media.audiofx.AcousticEchoCanceler.isAvailable())
-                android.media.audiofx.AcousticEchoCanceler.create(ar.audioSessionId)?.let { it.enabled = true; add(it) }
-            if (android.media.audiofx.NoiseSuppressor.isAvailable())
-                android.media.audiofx.NoiseSuppressor.create(ar.audioSessionId)?.let { it.enabled = true; add(it) }
-        }
-        Log.i("Nero", "wake: AEC/NS ativos = ${effects.map { it.javaClass.simpleName }}")
-
+        //
+        // IMPORTANTE: como assistente padrão + acessibilidade, o Android dá prioridade ao Nero no microfone
+        // e os outros apps (áudio do WhatsApp, gravador…) recebem SILÊNCIO. Então o Nero cede: quando outro
+        // app começa a gravar, fechamos a captura na hora e só reabrimos depois que ele terminar.
         val flag = java.util.concurrent.atomic.AtomicBoolean(true)
+        val mySession = java.util.concurrent.atomic.AtomicInteger(-1)
+        val othersRecording = java.util.concurrent.atomic.AtomicBoolean(false)
+        fun othersNow() = runCatching {
+            audio.activeRecordingConfigurations.any { it.clientAudioSessionId != mySession.get() }
+        }.getOrDefault(false)
+        val recCallback = object : android.media.AudioManager.AudioRecordingCallback() {
+            override fun onRecordingConfigChanged(configs: MutableList<android.media.AudioRecordingConfiguration>) {
+                othersRecording.set(configs.any { it.clientAudioSessionId != mySession.get() })
+            }
+        }
+        audio.registerAudioRecordingCallback(recCallback, main)
+
+        @android.annotation.SuppressLint("MissingPermission")
+        fun open(): Pair<android.media.AudioRecord, List<android.media.audiofx.AudioEffect>>? {
+            val minBuf = android.media.AudioRecord.getMinBufferSize(
+                16000, android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT,
+            )
+            val ar = android.media.AudioRecord(
+                android.media.MediaRecorder.AudioSource.VOICE_COMMUNICATION, 16000,
+                android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT,
+                maxOf(minBuf, 8192),
+            )
+            if (ar.state != android.media.AudioRecord.STATE_INITIALIZED) { ar.release(); return null }
+            val effects = buildList {
+                if (android.media.audiofx.AcousticEchoCanceler.isAvailable())
+                    android.media.audiofx.AcousticEchoCanceler.create(ar.audioSessionId)?.let { it.enabled = true; add(it) }
+                if (android.media.audiofx.NoiseSuppressor.isAvailable())
+                    android.media.audiofx.NoiseSuppressor.create(ar.audioSessionId)?.let { it.enabled = true; add(it) }
+            }
+            mySession.set(ar.audioSessionId)
+            ar.startRecording()
+            return ar to effects
+        }
+        fun close(h: Pair<android.media.AudioRecord, List<android.media.audiofx.AudioEffect>>?) {
+            h ?: return
+            runCatching { h.first.stop() }
+            h.second.forEach { runCatching { it.release() } }
+            h.first.release()
+            mySession.set(-1)
+        }
+
         val t = Thread({
+            var h: Pair<android.media.AudioRecord, List<android.media.audiofx.AudioEffect>>? = null
             try {
-                ar.startRecording()
                 val buf = ShortArray(2048)
                 while (flag.get()) {
-                    val n = ar.read(buf, 0, buf.size)
+                    if (h == null) {
+                        // Outro app gravando: espera ele terminar (e mais um respiro) antes de reabrir.
+                        if (othersNow()) { othersRecording.set(true); Thread.sleep(400); continue }
+                        if (othersRecording.getAndSet(false)) { Thread.sleep(1200); if (othersNow()) continue }
+                        h = open()
+                        if (h == null) { Thread.sleep(2000); continue }
+                        Log.i("Nero", "wake: microfone aberto (AEC/NS = ${h.second.map { it.javaClass.simpleName }})")
+                        rec.reset()
+                    }
+                    if (othersRecording.get()) {
+                        Log.i("Nero", "wake: outro app gravando — cedendo o microfone")
+                        close(h); h = null; continue
+                    }
+                    val n = h.first.read(buf, 0, buf.size)
                     if (n > 0 && rec.acceptWaveForm(buf, n)) {
                         val r = rec.result
                         main.post { if (flag.get()) handle(r) }
                     }
                 }
+            } catch (_: InterruptedException) {
             } catch (e: Exception) {
                 Log.e("Nero", "wake loop", e)
             } finally {
-                runCatching { ar.stop() }
-                effects.forEach { runCatching { it.release() } }
-                ar.release()
+                close(h)
+                main.post { runCatching { audio.unregisterAudioRecordingCallback(recCallback) } }
                 rec.close()
             }
         }, "nero-wake")
