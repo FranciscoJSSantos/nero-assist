@@ -1,0 +1,30 @@
+# Build / IDE
+.gradle/
+.kotlin/
+build/
+captures/
+.idea/
+*.iml
+.cxx/
+.externalNativeBuild/
+
+# Configuração local da máquina (caminho do SDK)
+local.properties
+
+# Artefatos e assinaturas — nunca versionar
+*.apk
+*.aab
+*.jks
+*.keystore
+*.p12
+
+# Segredos (chaves de API, tokens) — nunca versionar
+.env
+.env.*
+secrets.properties
+*.secret
+google-services.json
+
+# Modelos de voz baixados (grandes, baixados pelo app)
+vosk-model*/
+*.zip
