@@ -16,6 +16,7 @@
   <img alt="Android" src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white">
   <img alt="Jetpack Compose" src="https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4">
   <img alt="Wake word" src="https://img.shields.io/badge/wake%20word-offline-1E2A5A">
+  <a href="https://github.com/FranciscoJSSantos/nero-assist/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/FranciscoJSSantos/nero-assist"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
 </p>
 
@@ -84,6 +85,12 @@ More detail in **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.
 | `ui/` | Setup screen, conversation screen, floating overlay |
 
 ## Getting started
+
+### Download
+
+Grab the latest APK from **[Releases](https://github.com/FranciscoJSSantos/nero-assist/releases/latest)** and install it on your phone (allow “install unknown apps” for your browser). Then follow the checklist below.
+
+### Build from source
 
 **Requirements:** JDK 17, Android SDK (platform 35), a phone on Android 8+ and an LLM API key (Gemini has a free tier at [aistudio.google.com/apikey](https://aistudio.google.com/apikey)).
 
