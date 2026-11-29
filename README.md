@@ -34,9 +34,11 @@ Built because the stock assistant didn’t work on my phone. Nero is small, hack
 |---|---|
 | 🎙️ **Offline wake word** | “Nero” / “Ok Nero” detected on-device (Vosk) with echo cancellation, so it works with music playing. No audio leaves the phone while idle. |
 | 🧠 **Pluggable brain** | Gemini, Claude, or any OpenAI-compatible endpoint (Hermes Agent, OpenRouter, Ollama). |
-| 🛠️ **27 tools** | Apps, music with real autoplay, media/volume, calls, SMS, WhatsApp, alarms, timers, calendar, navigation, web search, flashlight, and generic screen control (read / tap / type / scroll). |
+| 🛠️ **32 tools** | Apps, music with real autoplay, media/volume, calls, SMS, WhatsApp, alarms, timers, calendar, navigation, web search, flashlight, and generic screen control (read / tap / type / scroll). |
 | 🔔 **Notifications** | “Read my notifications” gives a short summary grouped by app; reply to a message straight from its notification or clear them — both behind the confirmation gate. Nothing is stored. |
 | ✅ **Confirmation gate** | Messages, calls and taps on “send / buy / pay / delete”-like buttons require a spoken or tapped **yes**. Enforced in code, not in the prompt. |
+| 🌅 **Routines** | “Create a *bom dia* routine: weather, today’s agenda, lo-fi on YouTube Music” — then just say “bom dia”. Weather from Open-Meteo (no key), agenda from the phone’s calendar. |
+| 😴 **Sleep / awake** | One tap (app, Quick Settings tile or notification) — or “vai dormir” — stops listening and frees the mic. Wake it from the app, the tile or the power button. |
 | 💾 **Long-term memory** | Remembers aliases (“mom” → a contact), preferences and routines. Learns from usage patterns and **asks before saving** anything. Fully viewable and deletable in the app. |
 | 🌎 **Bilingual speech** | Optional Gemini transcription for mixed Portuguese + English (“play *Humble* by Kendrick Lamar”). |
 | 🐦 **Conversation screen** | Full-screen animated mascot (listening / thinking / speaking) and a floating card when another app is in front. |
@@ -103,7 +105,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 Then open the app and walk through the checklist:
 
-1. Grant permissions (microphone, contacts, phone, SMS, notifications)
+1. Grant permissions (microphone, contacts, phone, SMS, calendar, approximate location, notifications)
 2. Allow **display over other apps**
 3. Enable the **accessibility service** “Nero – controle do celular”
 4. Allow **notification access** (optional — for reading and replying to notifications)
@@ -153,7 +155,8 @@ Then open the app and walk through the checklist:
 - [ ] Streaming responses + neural TTS
 - [ ] Screenshot-based vision fallback for complex screens
 - [ ] Trainable wake word (openWakeWord) and in-app sensitivity slider
-- [ ] Routines (“good morning” → weather + agenda + music)
+- [x] Routines (“good morning” → weather + agenda + music)
+- [ ] Scheduled routines (run “bom dia” automatically at 7:00)
 - [ ] API key encrypted with Android Keystore
 
 ## Security & privacy

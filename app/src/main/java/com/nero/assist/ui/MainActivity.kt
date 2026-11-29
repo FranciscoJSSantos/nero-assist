@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.widget.Toast
 import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
@@ -60,6 +61,7 @@ import com.nero.assist.llm.ChatMsg
 import com.nero.assist.llm.LlmClient
 import com.nero.assist.service.AccessibilityGuard
 import com.nero.assist.service.NeroNotificationListener
+import com.nero.assist.service.NeroPower
 import com.nero.assist.service.NeroAccessibilityService
 import com.nero.assist.service.WakeWordService
 import com.nero.assist.voice.VoskEngine
@@ -178,10 +180,12 @@ class MainActivity : ComponentActivity() {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Spacer(Modifier.height(28.dp))
-            HeroMascot(ui.phase)
+            HeroMascot(ui.phase, asleep = !wake && ui.phase == Phase.IDLE)
             Spacer(Modifier.height(8.dp))
             Text("Nero", fontSize = 32.sp, fontWeight = FontWeight.Bold, color = Color.White)
             StatusPill(ui.phase, wake)
+            Spacer(Modifier.height(14.dp))
+            SleepToggle(wake)
 
             Spacer(Modifier.height(22.dp))
             BigMicButton(ui.phase)
@@ -211,7 +215,7 @@ class MainActivity : ComponentActivity() {
     }
 
     @Composable
-    private fun HeroMascot(phase: Phase) {
+    private fun HeroMascot(phase: Phase, asleep: Boolean) {
         val inf = rememberInfiniteTransition(label = "hero")
         val breathe by inf.animateFloat(1f, 1.04f, infiniteRepeatable(tween(1800, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "b")
         val glow by inf.animateFloat(0.25f, 0.55f, infiniteRepeatable(tween(1400), RepeatMode.Reverse), label = "g")
@@ -224,15 +228,58 @@ class MainActivity : ComponentActivity() {
             )
             Image(
                 painterResource(R.drawable.nero_mascot), "Nero",
-                Modifier.size(160.dp).graphicsLayer { scaleX = breathe; scaleY = breathe },
+                Modifier.size(160.dp).graphicsLayer {
+                    scaleX = breathe; scaleY = breathe; alpha = if (asleep) 0.45f else 1f
+                },
             )
+            if (asleep) {
+                val drift by inf.animateFloat(0f, -10f, infiniteRepeatable(tween(1600), RepeatMode.Reverse), label = "z")
+                Text(
+                    "z Z", color = Sky, fontSize = 26.sp, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.align(Alignment.TopEnd).padding(end = 18.dp, top = 10.dp)
+                        .graphicsLayer { translationY = drift * density },
+                )
+            }
+        }
+    }
+
+    /** Seletor grande Dormindo | Acordado (escuta da palavra de ativação). */
+    @Composable
+    private fun SleepToggle(awake: Boolean) {
+        fun set(on: Boolean) {
+            if (on == awake) return
+            NeroPower.setAwake(this, on)?.let { Toast.makeText(this, it, Toast.LENGTH_LONG).show() }
+        }
+        Row(
+            Modifier.clip(RoundedCornerShape(50)).background(Surface1).padding(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            listOf(
+                Triple(false, Icons.Filled.Bedtime, "Dormindo"),
+                Triple(true, Icons.Filled.Hearing, "Acordado"),
+            ).forEach { (on, icon, label) ->
+                val selected = on == awake
+                val color = if (on) Ok else Sky
+                Row(
+                    Modifier.clip(RoundedCornerShape(50))
+                        .background(if (selected) color.copy(alpha = 0.18f) else Color.Transparent)
+                        .clickable { set(on) }
+                        .padding(horizontal = 18.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(icon, null, tint = if (selected) color else Muted, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(label, color = if (selected) color else Muted, fontSize = 15.sp,
+                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal)
+                }
+            }
         }
     }
 
     @Composable
     private fun StatusPill(phase: Phase, wake: Boolean) {
         val (label, color) = when (phase) {
-            Phase.IDLE -> (if (wake) "Escutando em segundo plano" else "Escuta desligada") to (if (wake) Ok else Muted)
+            Phase.IDLE -> (if (wake) "Escutando em segundo plano" else "Dormindo · microfone livre") to (if (wake) Ok else Muted)
             Phase.LISTENING -> "Ouvindo…" to Sky
             Phase.THINKING -> "Pensando…" to Color(0xFFFFC46B)
             Phase.SPEAKING -> "Falando…" to Color.White
@@ -445,6 +492,7 @@ class MainActivity : ComponentActivity() {
         val perms = buildList {
             add(Manifest.permission.RECORD_AUDIO); add(Manifest.permission.READ_CONTACTS)
             add(Manifest.permission.CALL_PHONE); add(Manifest.permission.SEND_SMS)
+            add(Manifest.permission.READ_CALENDAR); add(Manifest.permission.ACCESS_COARSE_LOCATION)
             if (Build.VERSION.SDK_INT >= 33) add(Manifest.permission.POST_NOTIFICATIONS)
         }
         var permTick by remember { mutableIntStateOf(0) }
@@ -459,7 +507,7 @@ class MainActivity : ComponentActivity() {
         }
         return listOf(
             Step(Icons.Filled.Key, "Cérebro (IA)", "Cole a chave da IA logo abaixo", brainConfigured()) {},
-            Step(Icons.Filled.Mic, "Permissões", "Microfone, contatos, ligação e SMS", missing.isEmpty()) {
+            Step(Icons.Filled.Mic, "Permissões", "Microfone, contatos, ligação, SMS, agenda e local", missing.isEmpty()) {
                 launcher.launch(missing.toTypedArray())
             },
             Step(Icons.Filled.PictureInPicture, "Aparecer sobre apps", "Mostra o Nero por cima de qualquer tela", Settings.canDrawOverlays(this)) {
@@ -515,8 +563,7 @@ class MainActivity : ComponentActivity() {
                     "Reconhecido no celular, sem internet", wakeRunning,
                     enabled = model is VoskEngine.ModelState.Ready && has(Manifest.permission.RECORD_AUDIO),
                 ) { on ->
-                    s.wakeWordEnabled = on
-                    if (on) WakeWordService.start(this@MainActivity) else WakeWordService.stop(this@MainActivity)
+                    NeroPower.setAwake(this@MainActivity, on)?.let { Toast.makeText(this@MainActivity, it, Toast.LENGTH_LONG).show() }
                 }
                 var greet by remember { mutableStateOf(s.greetOnWake) }
                 ToggleRow(Icons.Filled.WavingHand, "Responder \"Pode falar, tô aqui\"", "Desligado: só um bip", greet) {

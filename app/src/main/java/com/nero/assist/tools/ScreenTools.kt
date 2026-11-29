@@ -139,6 +139,7 @@ object ToolRegistry {
         NavigateTool(), WebSearchTool(), OpenUrlTool(), FlashlightTool(),
         ReadScreenTool(), TapTool(), TypeTextTool(), ScrollTool(), GlobalActionTool(),
         ReadNotificationsTool(), ReplyNotificationTool(), ClearNotificationsTool(),
+        SaveRoutineTool(), RunRoutineTool(), WeatherTool(), CalendarDayTool(), SetListeningTool(),
         RememberTool(), ForgetTool(), ListMemoriesTool(),
     )
     private val byName = all.associateBy { it.name }

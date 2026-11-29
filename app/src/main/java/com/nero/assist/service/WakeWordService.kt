@@ -44,6 +44,7 @@ class WakeWordService : LifecycleService() {
         lastNotifText = "Diga \"${NeroApp.settings.wakeWord}\""
         ServiceCompat.startForeground(this, NOTIF_ID, notification(lastNotifText!!), type)
         _running.value = true
+        NeroPower.refreshTile(this)
         AccessibilityGuard.ensureEnabled(this)
 
         lifecycleScope.launch {
@@ -57,6 +58,7 @@ class WakeWordService : LifecycleService() {
         if (intent?.action == ACTION_STOP) {
             NeroApp.settings.wakeWordEnabled = false
             stopSelf()
+            NeroPower.refreshTile(this)
         }
         return START_STICKY
     }
@@ -88,6 +90,7 @@ class WakeWordService : LifecycleService() {
     override fun onDestroy() {
         pause()
         _running.value = false
+        NeroPower.refreshTile(this)
         super.onDestroy()
     }
 
@@ -110,7 +113,7 @@ class WakeWordService : LifecycleService() {
             .setContentText(text)
             .setContentIntent(open)
             .addAction(0, "Falar", talk)
-            .addAction(0, "Desligar", stop)
+            .addAction(0, "Dormir", stop)
             .setOngoing(true)
             .setSilent(true)
             .setOnlyAlertOnce(true)

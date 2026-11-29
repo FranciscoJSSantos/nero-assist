@@ -51,6 +51,16 @@ internal object Http {
 
     private val JSON = "application/json; charset=utf-8".toMediaType()
 
+    /** GET simples (APIs públicas sem chave, ex.: clima). */
+    fun get(url: String): String {
+        val req = Request.Builder().url(url).get().build()
+        client.newCall(req).execute().use { r ->
+            val body = r.body?.string().orEmpty()
+            if (!r.isSuccessful) throw java.io.IOException("HTTP ${r.code}")
+            return body
+        }
+    }
+
     fun post(url: String, body: String, headers: Map<String, String>): String {
         val req = Request.Builder().url(url).post(body.toRequestBody(JSON)).apply {
             headers.forEach { (k, v) -> header(k, v) }

@@ -24,6 +24,9 @@ Silence, “no”, or 30 seconds without an answer **cancels** the action.
 
 ## Audio
 
+- **Sleep mode** turns the wake word off completely and releases the microphone.
+- While awake, Nero also yields the microphone whenever another app starts recording.
+
 - The wake word is recognized **offline** (Vosk). While idle, **no audio leaves the device**.
 - Only after waking up is the spoken command sent to the configured provider for transcription and reasoning.
 - Screen content is read only when the agent calls `read_screen` to fulfil your request, and is sent to the LLM as text.
@@ -50,6 +53,8 @@ Silence, “no”, or 30 seconds without an answer **cancels** the action.
 | Accessibility | Read the screen and tap buttons (music autoplay, WhatsApp send, apps without an integration) |
 | Display over other apps | Floating card and starting the conversation from the background |
 | Notification access *(optional)* | Read, reply to and clear notifications when you ask |
+| Calendar | Read today’s/tomorrow’s events when you ask (e.g. in a routine) |
+| Approximate location | Weather only when no city is saved. Coordinates are rounded to ~1 km before being sent to Open-Meteo |
 | Contacts / Phone / SMS | Resolve names, call and text — always behind the confirmation gate |
 | `WRITE_SECURE_SETTINGS` *(optional, via adb)* | **Only** to re-enable Nero’s own accessibility service — and notification access, *if you granted it before* — when the OS turns them off. The code appends Nero and preserves other apps’ entries; it never grants access you didn’t give. |
 

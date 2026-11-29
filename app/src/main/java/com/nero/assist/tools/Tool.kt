@@ -45,6 +45,12 @@ fun str(desc: String, enum: List<String>? = null): JsonObject = buildJsonObject 
     if (enum != null) put("enum", JsonArray(enum.map { JsonPrimitive(it) }))
 }
 
+fun arr(desc: String): JsonObject = buildJsonObject {
+    put("type", "array")
+    put("description", desc)
+    put("items", buildJsonObject { put("type", "string") })
+}
+
 fun int(desc: String): JsonObject = buildJsonObject { put("type", "integer"); put("description", desc) }
 fun bool(desc: String): JsonObject = buildJsonObject { put("type", "boolean"); put("description", desc) }
 
